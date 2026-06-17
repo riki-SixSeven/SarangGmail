@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - SarangGmail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <img src="/static/img/logo.png" alt="SarangGmail" class="logo">
+                <span class="brand">Sarang<span>Gmail</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 12px; color: var(--gray);">Halo, <span id="userName" style="font-weight: 600; color: var(--primary-dark);"></span></span>
+            </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Saldo Card -->
+        <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="font-size: 13px; opacity: 0.9;">Saldo Anda</p>
+                    <h2 style="font-size: 28px;" id="balanceDisplay">Rp 0</h2>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 11px; opacity: 0.8;">Total Setoran</p>
+                    <p style="font-size: 18px; font-weight: 600;" id="totalSetoran">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+            <a href="/setor.html" class="btn btn-primary" style="font-size: 13px; padding: 12px;">📤 Setor Email</a>
+            <a href="/withdraw.html" class="btn btn-secondary" style="font-size: 13px; padding: 12px;">💰 Withdraw</a>
+        </div>
+
+        <!-- Rules / Job Gmail -->
+        <div class="card">
+            <div class="card-title">📋 Rules Job Gmail</div>
+            <div class="rules-grid" id="rulesGrid">
+                <div class="rule-item">
+                    <h4>Email baru dibuat</h4>
+                    <p>Email harus fresh / baru dibuat minimal 18 tahun</p>
+                </div>
+                <div class="rule-item">
+                    <h4>Tidak terkait nomor</h4>
+                    <p>Akun tidak boleh didaftarkan dengan nomor HP</p>
+                </div>
+                <div class="rule-item">
+                    <h4>Email harus live</h4>
+                    <p>Cek di gmailchecklive.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tutorial Video -->
+        <div class="card">
+            <div class="card-title">🎥 Tutorial Panduan</div>
+            <div class="video-container">
+                <video controls>
+                    <source src="/static/vid/tutorial.mp4" type="video/mp4">
+                    Browser tidak mendukung video.
+                </video>
+            </div>
+        </div>
+
+        <!-- Telegram / WhatsApp -->
+        <div class="card">
+            <div class="card-title">📱 Ikuti Saluran Kami</div>
+            <div class="telegram-grid">
+                <a href="https://t.me/sarang_gmail" class="telegram-item telegram" target="_blank">
+                    💬 Telegram
+                </a>
+                <a href="https://wa.me/628123456789" class="telegram-item whatsapp" target="_blank">
+                    📱 WhatsApp
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <p style="text-align: center; font-size: 12px; color: var(--gray); margin-top: 16px;">
+            &copy; 2026 SarangGmail. All rights reserved.
+        </p>
+    </div>
+
+    <!-- CS Float -->
+    <div class="cs-float">
+        <a href="https://t.me/sarang_gmail_cs" target="_blank" title="Customer Service">
+            💬
+        </a>
+    </div>
+
+    <!-- Navbar Bottom -->
+    <nav class="navbar-bottom">
+        <a href="/beranda.html" class="nav-item active">
+            <span class="nav-icon">🏠</span>
+            Beranda
+        </a>
+        <a href="/setor.html" class="nav-item">
+            <span class="nav-icon">📤</span>
+            Setor
+        </a>
+        <a href="/withdraw.html" class="nav-item">
+            <span class="nav-icon">💰</span>
+            Withdraw
+        </a>
+        <a href="/riwayat.html" class="nav-item">
+            <span class="nav-icon">📋</span>
+            Riwayat
+        </a>
+        <a href="/profile.html" class="nav-item">
+            <span class="nav-icon">👤</span>
+            Profile
+        </a>
+    </nav>
+
+    <script>
+        async function loadDashboard() {
+            const userId = getUserId();
+            if (!userId) return;
+            
+            const result = await apiRequest(`/api/user/${userId}`);
+            if (result.success) {
+                const user = result.user;
+                document.getElementById('userName').textContent = user.name || user.email.split('@')[0];
+                document.getElementById('balanceDisplay').textContent = formatRupiah(user.balance);
+                document.getElementById('totalSetoran').textContent = user.totalSetoran || 0;
+            }
+            
+            // Load rules
+            const rulesResult = await apiRequest('/api/rules');
+            if (rulesResult.success && rulesResult.rules.length > 0) {
+                const grid = document.getElementById('rulesGrid');
+                grid.innerHTML = rulesResult.rules.map(rule => `
+                    <div class="rule-item">
+                        <h4>${rule.title}</h4>
+                        <p>${rule.description}</p>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

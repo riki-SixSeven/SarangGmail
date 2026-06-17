@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - SarangGmail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <img src="/static/img/logo.png" alt="SarangGmail" class="logo">
+                <span class="brand">Sarang<span>Gmail</span></span>
+            </div>
+            <a href="/beranda.html" style="color: var(--primary); text-decoration: none; font-size: 14px;">← Kembali</a>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card" style="text-align: center;">
+            <div style="width: 80px; height: 80px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 32px; color: white;">
+                👤
+            </div>
+            <h3 id="profileName" style="color: var(--primary-dark);">User</h3>
+            <p id="profileEmail" style="color: var(--gray); font-size: 14px;">email@example.com</p>
+            <span class="badge badge-info" id="profileRole">User</span>
+        </div>
+
+        <div class="card">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Saldo</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileBalance">Rp 0</p>
+                </div>
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Total Setoran</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileTotalSetoran">0</p>
+                </div>
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Total Pendapatan</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileTotalPendapatan">Rp 0</p>
+                </div>
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Total Withdraw</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileTotalWithdraw">Rp 0</p>
+                </div>
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Referral</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileReferral">0</p>
+                </div>
+                <div style="background: var(--cream); padding: 12px; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: var(--gray);">Bonus Referral</p>
+                    <p style="font-weight: 700; color: var(--primary-dark);" id="profileBonusReferral">Rp 0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔗 Program Referral</div>
+            <p style="font-size: 13px; color: var(--gray); margin-bottom: 8px;">
+                Dapatkan <strong>Rp 500</strong> untuk setiap email valid yang disetor oleh orang yang Anda undang.
+            </p>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" class="form-control" id="referralLink" value="https://setorgmail-app.baseline.com/ref/123" readonly style="flex: 1;">
+                <button class="btn btn-primary btn-sm" onclick="copyReferral()" style="width: auto;">Salin</button>
+            </div>
+        </div>
+
+        <button class="btn btn-danger" onclick="clearUser()" style="margin-top: 8px;">Logout</button>
+    </div>
+
+    <!-- Navbar Bottom -->
+    <nav class="navbar-bottom">
+        <a href="/beranda.html" class="nav-item">
+            <span class="nav-icon">🏠</span>
+            Beranda
+        </a>
+        <a href="/setor.html" class="nav-item">
+            <span class="nav-icon">📤</span>
+            Setor
+        </a>
+        <a href="/withdraw.html" class="nav-item">
+            <span class="nav-icon">💰</span>
+            Withdraw
+        </a>
+        <a href="/riwayat.html" class="nav-item">
+            <span class="nav-icon">📋</span>
+            Riwayat
+        </a>
+        <a href="/profile.html" class="nav-item active">
+            <span class="nav-icon">👤</span>
+            Profile
+        </a>
+    </nav>
+
+    <script>
+        async function loadProfile() {
+            const userId = getUserId();
+            if (!userId) return;
+            
+            const result = await apiRequest(`/api/user/${userId}`);
+            if (result.success) {
+                const user = result.user;
+                document.getElementById('profileName').textContent = user.name || user.email.split('@')[0];
+                document.getElementById('profileEmail').textContent = user.email;
+                document.getElementById('profileRole').textContent = user.role === 'admin' ? 'Admin' : 'User';
+                document.getElementById('profileBalance').textContent = formatRupiah(user.balance);
+                document.getElementById('profileTotalSetoran').textContent = user.totalSetoran || 0;
+                document.getElementById('profileTotalPendapatan').textContent = formatRupiah(user.totalPendapatan || 0);
+                document.getElementById('profileTotalWithdraw').textContent = formatRupiah(user.totalWithdraw || 0);
+                document.getElementById('profileReferral').textContent = user.referrals || 0;
+                document.getElementById('profileBonusReferral').textContent = formatRupiah(user.bonusReferral || 0);
+            }
+        }
+        
+        function copyReferral() {
+            const link = document.getElementById('referralLink');
+            link.select();
+            document.execCommand('copy');
+            showAlert('Link referral disalin!', 'success');
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

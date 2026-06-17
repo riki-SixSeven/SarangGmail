@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat - SarangGmail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <img src="/static/img/logo.png" alt="SarangGmail" class="logo">
+                <span class="brand">Sarang<span>Gmail</span></span>
+            </div>
+            <a href="/beranda.html" style="color: var(--primary); text-decoration: none; font-size: 14px;">← Kembali</a>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card">
+            <h3 style="color: var(--primary-dark); margin-bottom: 8px;">📋 Riwayat</h3>
+            <p style="font-size: 13px; color: var(--gray); margin-bottom: 16px;">Seluruh aktivitas Anda</p>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <button class="btn btn-primary btn-sm" id="tabSetoran" style="flex: 1;">Setoran</button>
+                <button class="btn btn-outline btn-sm" id="tabWithdraw" style="flex: 1;">Penarikan</button>
+            </div>
+
+            <div id="setoranList">
+                <p style="text-align: center; color: var(--gray); padding: 20px 0;">Belum ada riwayat setoran</p>
+            </div>
+
+            <div id="withdrawList" style="display: none;">
+                <p style="text-align: center; color: var(--gray); padding: 20px 0;">Belum ada riwayat penarikan</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar Bottom -->
+    <nav class="navbar-bottom">
+        <a href="/beranda.html" class="nav-item">
+            <span class="nav-icon">🏠</span>
+            Beranda
+        </a>
+        <a href="/setor.html" class="nav-item">
+            <span class="nav-icon">📤</span>
+            Setor
+        </a>
+        <a href="/withdraw.html" class="nav-item">
+            <span class="nav-icon">💰</span>
+            Withdraw
+        </a>
+        <a href="/riwayat.html" class="nav-item active">
+            <span class="nav-icon">📋</span>
+            Riwayat
+        </a>
+        <a href="/profile.html" class="nav-item">
+            <span class="nav-icon">👤</span>
+            Profile
+        </a>
+    </nav>
+
+    <script>
+        let currentTab = 'setoran';
+        
+        document.getElementById('tabSetoran').addEventListener('click', function() {
+            currentTab = 'setoran';
+            document.getElementById('setoranList').style.display = 'block';
+            document.getElementById('withdrawList').style.display = 'none';
+            this.className = 'btn btn-primary btn-sm';
+            document.getElementById('tabWithdraw').className = 'btn btn-outline btn-sm';
+            loadSetoran();
+        });
+        
+        document.getElementById('tabWithdraw').addEventListener('click', function() {
+            currentTab = 'withdraw';
+            document.getElementById('setoranList').style.display = 'none';
+            document.getElementById('withdrawList').style.display = 'block';
+            this.className = 'btn btn-primary btn-sm';
+            document.getElementById('tabSetoran').className = 'btn btn-outline btn-sm';
+            loadWithdraw();
+        });
+        
+        async function loadSetoran() {
+            const userId = getUserId();
+            if (!userId) return;
+            
+            const result = await apiRequest(`/api/user-emails/${userId}`);
+            if (result.success && result.emails.length > 0) {
+                const list = document.getElementById('setoranList');
+                list.innerHTML = result.emails.map(email => `
+                    <div style="background: var(--cream); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-weight: 600; font-size: 14px;">${email.email}</p>
+                            <p style="font-size: 12px; color: var(--gray);">${formatDate(email.submittedAt)}</p>
+                        </div>
+                        <span class="badge ${email.status === 'approved' ? 'badge-success' : email.status === 'rejected' ? 'badge-danger' : 'badge-warning'}">
+                            ${email.status === 'approved' ? '✅ Disetujui' : email.status === 'rejected' ? '❌ Ditolak' : '⏳ Pending'}
+                        </span>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        async function loadWithdraw() {
+            // Simulasi - implementasi dengan data dari API nanti
+            document.getElementById('withdrawList').innerHTML = `
+                <p style="text-align: center; color: var(--gray); padding: 20px 0;">Belum ada riwayat penarikan</p>
+            `;
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadSetoran);
+    </script>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
